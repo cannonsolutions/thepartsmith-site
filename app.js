@@ -10,13 +10,17 @@
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => 1 - Math.pow(1 - t, 3), inOut = t => t * t * (3 - 2 * t), $id = id => document.getElementById(id);
   const RAD = Math.PI / 180, LIGHT = "#a4abb4", DARK = "#2a2e35", HOT = "#e8701a";
 
-  // The hinge from its five pieces. `deg` = plate angle (55 rest, 0 straight, -55 far stop). `out` 0 = together, 1 = floating apart.
-  const hinge = (deg, out = 0, body = LIGHT, arm = DARK) => [
-    { id: "h_body", color: body, L: [0, 0, -out * 6] },
-    { id: "h_arm", color: arm, ang: deg * RAD, L: [0, 0, 7.15 + out * 17] },
-    { id: "h_pin", color: HOT, L: [out * 25, 0, 7.15 + out * 3] },
-    { id: "h_cup", color: "#aab0b8", L: [-out * 21, 2.425 + out * 4, -2.95 + out * 15] },
-    { id: "h_spring", color: "#d3d2ce", metal: 1, L: [-out * 21, 2.425 + out * 4, -18.75 + out * 7] }];
+  // The hinge from its five pieces. `deg` = plate angle (55 rest, 0 straight, -55 far stop).
+  const hinge = (deg, body = LIGHT, arm = DARK) => [
+    { id: "h_body", color: body, L: [0, 0, 0] },
+    { id: "h_arm", color: arm, ang: deg * RAD, L: [0, 0, 7.15] },
+    { id: "h_pin", color: HOT, L: [0, 0, 7.15] },
+    { id: "h_cup", color: "#aab0b8", L: [0, 2.425, -2.95] },
+    { id: "h_spring", color: "#d3d2ce", metal: 1, L: [0, 2.425, -18.75] }];
+  // The same pieces going together in the order you'd really do it, u = 0 apart .. 1 built: the spring goes up and over into its hole,
+  // the cup follows, the plate comes down, the pin slides in last. Each path stays clear of the others (checked against the CAD).
+  const build = u => { const k = (a, b) => inOut(clamp((u - a) / (b - a))), h = hinge(18 * (1 - k(.52, .66))), hop = (side, low, top, end, t) => [-side * (1 - k(t + .09, t + .22)), 2.425, low + (top - low) * k(t, t + .12) + (end - top) * k(t + .20, t + .36)];
+    h[1].L[2] += 30.5 * (1 - k(.54, .78)); h[2].L = [28 * (1 - k(.78, .97)), 0, 7.15 + 4 * (1 - k(.5, .74))]; h[3].L = hop(23, -11, 17.2, -2.95, .20); h[4].L = hop(23, 3, 15, -18.75, .02); return h; };
   const BOX = { c: [0, 1, 6], r: 30, h: 34, z0: -21 };
 
   // reveal headings once
@@ -84,7 +88,7 @@
     l.addEventListener("pointerleave", level[id]); }); });
 
   // How each part is used, as a short 3D story. T runs 0..3, one unit per step. Room frame: wall at y = 0, viewer at -y, z up, in mm.
-  // Our parts are the real CAD. Everything named u_... is a plain stand-in shape from site/use_shapes.scad.
+  // Our parts are the real CAD. Everything named u_... is a stand-in of our own from site/stand_ins.py or site/use_shapes.scad.
   const part = (T, a, b) => inOut(clamp((T - a) / (b - a))), X3 = (a, b) => { const o = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o.push(a[r * 3] * b[c] + a[r * 3 + 1] * b[c + 3] + a[r * 3 + 2] * b[c + 6]); return o; };
   const HUNG = [-1, 0, 0, 0, -1, 0, 0, 0, 1], OUT = [1, 0, 0, 0, 0, -1, 0, 1, 0], BED = [-1, 0, 0, 0, 0, -1, 0, -1, 0], c15 = Math.cos(15 * RAD), s15 = Math.sin(15 * RAD), LEAN = [-1, 0, 0, 0, -c15, -s15, 0, -s15, c15];
   const INK = "#2b3037", STEEL = "#c4c8cd", WALL = "#dfe1e2", CLAY = "#b9bdc2";
@@ -96,20 +100,22 @@
     const m = j => { const a = get(i, j), b = get(i + 1, j), u2 = u * u, u3 = u2 * u; return a + (b - a) * (3 * u2 - 2 * u3) + h * ((u3 - 2 * u2 + u) * bend(i, j) + (u3 - u2) * bend(i + 1, j)); };
     return { c: [m(1), m(2), m(3)], r: Math.exp(m(4)), yaw: m(5), pitch: m(6) }; };
   const USES = {
-    diecast: T => { const P = 68, it = [wall(1900, 1500, 150), { id: "u_shelf", color: "#a98b6c", gloss: .6 }, { id: "diecast", color: INK, M: BED, L: [0, 0, 70 * (1 - part(T, 0, .75))] }];
-      const car = (i, k, color) => { if (k <= 0) return; const over = 1 - part(k, 0, .7), down = 1 - part(k, .55, 1), L = [0, -10 - over * 230, 62 + i * P + down * 16 + over * 20]; for (const [id, c, gloss] of [["u_car", color, .2], ["u_glass", "#14171b", .12], ["u_wheels", "#1b1d20", .55]]) it.push({ id, color: c, gloss, M: LEAN, L }); };
-      ["#d9691e", "#e6e7e8", "#46617d"].forEach((c, i) => car(i, clamp((T - 1 - i * .26) / .46), c));
+    diecast: T => { const P = 68, it = [wall(1900, 1500, 150), { id: "u_shelf", color: "#b08a62", gloss: .5, wood: 1 }, { id: "diecast", color: INK, M: BED, L: [0, 0, 70 * (1 - part(T, 0, .75))] }];
+      const COATS = [["#d4560f", "#f1f1ef"], ["#e9eaea", "#1f4f9c"], ["#1d3f73", "#e8e9ea"], ["#1d4a34", "#e2b23a"], ["#a01418", "#f1f1ef"]];        // paint, stripes
+      const car = (i, k) => { if (k <= 0) return; const over = 1 - part(k, 0, .7), down = 1 - part(k, .55, 1), L = [0, -10 - over * 230, 62 + i * P + down * 16 + over * 20], [paint, second] = COATS[i];
+        for (const [id, c, gloss, x] of [["car", paint, .34, "coat"], ["stripe", second, .34, "coat"], ["rim" + i, "#0e1013", .34, "coat"], ["num" + i, i === 1 ? "#d4560f" : "#f4f4f2", .34, "coat"], ["dark", "#111316", .45], ["tyres", "#141517", .62], ["rims", "#c3c7cb", .26, "metal"], ["brakes", "#6a6f75", .4, "metal"], ["grips", "#d4560f", .3, "coat"], ["lamps", "#d6dadd", .16, "metal"], ["tails", "#a3120f", .12, "coat"], ["inside", "#202327", .6], ["cage", "#aeb3b8", .3, "metal"], ["glass", "#0a0d10", .06, "glass"], ["lens", "#dfe6ea", .06, "glass"]]) it.push({ id: "u_" + id, color: c, gloss, fine: .45, [x || "plain"]: 1, M: LEAN, L, ...(id === "glass" ? { a: .5 } : id === "lens" ? { a: .22 } : {}) }); };
+      for (const i of [0, 1, 2]) car(i, clamp((T - 1 - i * .26) / .46));
       for (const i of [0, 1]) { const k = clamp((T - 2 - i * .14) / .36); if (k > 0) { it.push({ id: "tier", color: INK, M: HUNG, L: [0, 0, (3 + i) * P + 120 * (1 - part(k, 0, 1))] }); if (T > 2.4) for (const x of [-22, 22]) it.push(screw(x, -6, (3 + i) * P + 50.5, part(T, 2.4, 2.6))); } }
-      ["#e6e7e8", "#d9691e"].forEach((c, i) => car(3 + i, clamp((T - 2.52 - i * .12) / .36), c));
+      for (const i of [3, 4]) car(i, clamp((T - 2.52 - (i - 3) * .12) / .36));
       return { items: it, ...cam(T, [[0, 0, -50, 105, 165, -.62, .22], [1, 0, -50, 105, 165, -.5, .2], [2, 0, -55, 115, 172, -.75, .14], [2.4, 0, -50, 178, 232, -.6, .16], [3, 0, -50, 178, 232, -.5, .16]]) }; },
     10318: T => { const a = 25 * RAD * part(T, .08, .55), t = [Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a), 0, 0, 0, 1], M = X3(OUT, t), it = [wall(3200, 2400, 0), { id: "10318", color: INK, M }, { id: "plug", color: INK, M, L: [0, -63, 0] }];
       for (const d of [90, 210, 330]) { const q = d * RAD + a; it.push(screw(39 * Math.cos(q), -6, 39 * Math.sin(q), part(T, .55, .9))); }
-      if (T > 1.02) it.push({ id: "u_plane", color: "#eceded", gloss: .25, M, L: [0, -75 - 620 * (1 - part(T, 1.1, 1.9)), 0] });
+      if (T > 1.02) for (const [n, color, k] of [["jetbody", "#eef0f0", [32, 15.7, 9.6, 1]], ["jetwing", "#eef0f0", [32, 16, 3.2, 0]], ["jetstuds", "#eef0f0"], ["jetpods", "#d9dcde", [32, 16, 9.6, 0]], ["jetband", "#234a7a", [32, 16, 3.2, 0]], ["jetdark", "#14171b"]]) it.push({ id: "u_" + n, color, brick: k || [999, 999, 999, 0], fine: 1, gloss: .13, M, L: [0, -75 - 620 * (1 - part(T, 1.1, 1.9)), 0] });
       return { items: it, ...cam(T, [[0, 0, -35, 0, 78, -.55, .3], [1, 0, -35, 0, 78, -.45, .28], [1.4, 20, -60, 10, 520, -.5, .2], [2, 20, -60, 10, 520, -.35, .15], [3, 10, -62, 0, 330, -1.14, .16]]) }; },
-    75457: T => { const lift = [0, .12].map(d => 90 * (1 - part(T, d, .42 + d))), it = [wall(3000, 3000, 215)], hull = T < 2 ? mix(.62, .1, part(T, 1.5, 1.9)) : T < 2.6 ? .1 * (1 - part(T, 2, 2.15)) : .62 * part(T, 2.68, 2.9);
+    75457: T => { const lift = [0, .12].map(d => 90 * (1 - part(T, d, .42 + d))), it = [wall(3000, 3000, 215)], hull = T < 2 ? mix(.97, .1, part(T, 1.42, 1.85)) : T < 2.6 ? .1 * (1 - part(T, 2, 2.15)) : .97 * part(T, 2.68, 2.92);
       [["75457", 0, [10.5, 43], 23], ["clip", 322, [7, 37], 16]].forEach(([id, z, sz, gz], i) => { it.push({ id, color: INK, M: HUNG, L: [0, -lift[i], z] }); for (const x of [-34.1, 34.1]) for (const q of sz) if (T > .5) it.push(screw(x, -6, z + q, part(T, .5, .9)));
         if (T > 2) it.push({ id: "gate", color: "#d9691e", M: BED, L: [26.6 + 90 * (1 - part(T, 2.12, 2.5)), -21.3, z + gz + 6] }); });
-      if (T > 1) { const L = [0, -330 * (1 - part(T, 1.05, 1.85)), 0]; it.push({ id: "u_frame", color: CLAY, M: HUNG, L }); if (hull > .01) it.push({ id: "u_hull", color: "#9aa3ae", gloss: .4, a: hull, M: HUNG, L }); }
+      if (T > 1) { const L = [0, -330 * (1 - part(T, 1.05, 1.85)), 0]; it.push({ id: "u_frame", color: CLAY, M: HUNG, L }); if (hull > .01) for (const [n, color, k] of [["hull", "#8d949a", [64, 16, 3.2, 2]], ["trench", "#3c4146"], ["bits", "#8d949a"], ["dark", "#596066"], ["studs", "#8d949a"], ["tubes", "#33383d"], ["glow", "#e8701a"]]) it.push({ id: "u_ship" + n, color, brick: k || [999, 999, 999, 2], fine: .8, gloss: .16, a: hull, whole: 1, M: HUNG, L }); }
       return { items: it, ...cam(T, [[0, 0, -20, 183, 235, -.6, .2], [1, 0, -20, 183, 235, -.5, .16], [1.3, 0, -90, 205, 800, -.62, .12], [1.5, 0, -90, 205, 800, -.62, .12], [2, 0, -40, 200, 262, -.78, .14], [2.15, 0, -22, 34, 80, .62, .42], [2.62, 0, -22, 34, 80, .55, .4], [3, 0, -90, 205, 800, -.75, .1]]) }; },
     hinge: T => { const deg = 55 * (1 - part(T, 2.1, 2.8)), drop = 46 * (1 - part(T, .15, .75)), it = [["plinth", "#30353c"], ["platter", "#c4c8cd", 1], ["record", "#17191c"], ["label", "#d9691e"], ["tonearm", "#c4c8cd", 1]].map(([n, color, metal]) => ({ id: "u_" + n, color, metal, gloss: .35 }));
       for (const x of [-150, 150]) for (const p of hinge(deg)) it.push({ ...p, L: [p.L[0] + x, p.L[1], p.L[2] + drop] });
@@ -194,17 +200,17 @@
   const arc = add("path", { d: "" }), deg = $("#deg"), pos = $("#pos");
   let turn = null; const swung = follow($("#hinge"), p => { const a = mix(55, -55, inOut(clamp((p - .08) / .84))), r = 279, [x1, y1] = at(55, r), [x2, y2] = at(a, r);
     arc.setAttribute("d", `M${x1} ${y1}A${r} ${r} 0 0 0 ${x2} ${y2}`); deg.textContent = Math.round(Math.abs(a)) + "°"; pos.textContent = a > 40 ? "rest" : Math.abs(a) < 9 ? "straight" : a < -46 ? "far stop" : "\u00a0";
-    if (turn) turn.set({ items: hinge(a, 0, "#c9ced5", "#2b3038"), c: [0, 0, 7.15], r: 34, h: 40, z0: -22, tilt: 0, yaw: Math.PI / 2, pitch: 0, size: .4, H: 1 }); }, .08);
+    if (turn) turn.set({ items: hinge(a, "#c9ced5", "#2b3038"), c: [0, 0, 7.15], r: 34, h: 40, z0: -22, tilt: 0, yaw: Math.PI / 2, pitch: 0, size: .4, H: 1 }); }, .08);
   prep($("#turn"), () => { turn = Stage($("#turn")); if (turn) { swung(); turn.draw(); } });
 
   // 4. Pieces drift apart, then come together
   let fl = null; const seed = i => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
   const turnM = (a, b) => { const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b); return [ca, -sa * cb, sa * sb, sa, ca * cb, -ca * sb, 0, sb, cb]; };
-  // loose bits are placed across the screen (sx), not across the model, so they never drift behind the words
-  const drift = follow($("#pieces"), p => { if (!fl) return; const out = 1 - inOut(clamp((p - .12) / .7)), small = innerWidth <= 760, yaw = mix(.95, .35, p);
-    const bits = Array.from({ length: small ? 9 : 18 }, (_, i) => ({ far: 1, id: ["h_pin", "h_cup", "h_spring"][i % 3], metal: i % 3 === 2, color: ["#6b3410", "#33373e", "#6d6c6a"][i % 3], M: turnM(seed(i) * 6 + p * 2.4 * (seed(i + 9) - .5), seed(i + 20) * 6 + p * 3 * (seed(i + 40) - .3)),
-      L: (() => { const y = 70 + seed(i + 2) * 60, sx = (small ? mix(-52, 52, seed(i + 1)) : mix(-30, 56, seed(i + 1))) - (p - .5) * y * .12; return [(sx + Math.sin(yaw) * y) / Math.cos(yaw), y, small ? (seed(i + 3) - .5) * 76 - 18 + p * 24 : (seed(i + 3) - .5) * 110 + 6 + p * (18 + seed(i + 5) * 40)]; })() }));
-    fl.set({ ...BOX, items: [...hinge(mix(0, 20, out), out), ...bits], r: small ? 44 : mix(38, 44, out), tilt: 0, yaw, pitch: mix(.28, .12, p), rim: "#ff9226", H: 1, ...(small ? { x: 0, y: -.22, size: .5 } : { x: .43, y: mix(-.06, -.13, out), size: .45 }) }); }, .45);
+  // Spare pieces hang far behind in two columns, one each side of the hinge. They all drift at one speed, so they never meet. A phone has no room for them.
+  const FAR = 170, spares = innerWidth <= 760 ? [] : [[74, -74], [86, -26], [72, 24], [86, 72], ...(innerWidth > innerHeight * 1.5 ? [[-54, -66], [-58, -16], [-52, 36]] : [])];
+  const drift = follow($("#pieces"), p => { if (!fl) return; const u = clamp((p - .1) / .74), out = 1 - inOut(clamp((u - .45) / .5)), small = innerWidth <= 760, yaw = mix(.95, .35, p), c = Math.cos(yaw), s = Math.sin(yaw);
+    const bits = small ? [] : spares.map(([sx, z], i) => ({ far: 1, id: ["h_pin", "h_cup", "h_spring"][i % 3], metal: i % 3 === 2, color: ["#6b3410", "#33373e", "#6d6c6a"][i % 3], M: turnM(seed(i) * 6 + p * 1.6 * (seed(i + 9) - .5), seed(i + 20) * 6 + p * 2 * (seed(i + 40) - .4)), L: [sx * c + FAR * s, FAR * c - sx * s, z + p * 26] }));
+    fl.set({ ...BOX, c: [0, 1, mix(6, 19, out)], items: [...build(u), ...bits], r: small ? mix(44, 58, out) : mix(38, 50, out), tilt: 0, yaw, pitch: mix(.28, .12, p), rim: "#ff9226", H: 1, ...(small ? { x: 0, y: -.22, size: .5 } : { x: .43, y: -.06, size: .45 }) }); }, .45);
   prep($("#float"), () => { fl = Stage($("#float")); if (fl) { drift(); fl.draw(); } });
 
   // 5. The packing slip feeds out of the slot

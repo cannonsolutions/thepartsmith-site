@@ -2,14 +2,14 @@
 //   const s = PartStage(canvas); s.set({ id: "10318", H: 0..1 printed, tilt: 0 on the printer .. 1 on the wall, yaw, pitch, ... })
 (() => {
   const VS = `#version 300 es
-  in vec3 p, n; uniform mat3 R, M; uniform vec3 C, L; uniform float Q, S, D; uniform vec2 K, T; centroid out vec3 V, N, P; centroid out float Z;
-  void main(){ P=p*Q; vec3 m=M*P+L; Z=m.z; N=R*(M*n); vec3 q=R*(m-C)*S; V=q; float d=D-q.z;
+  in vec3 p, n, s, o; in float t; uniform mat3 R, M; uniform vec3 C, L; uniform float Q, S, D; uniform vec2 K, T; centroid out vec3 V, N, P; centroid out float Z; out float tint; invariant gl_Position;      // s, o, t: size, place and shade of each copy, for pieces repeated many times
+  void main(){ P=p*Q*s+o; tint=t; vec3 m=M*P+L; Z=m.z; N=R*(M*(n/s)); vec3 q=R*(m-C)*S; V=q; float d=D-q.z;
     gl_Position=vec4(q.x*D*K.x+T.x*d, q.y*D*K.y+T.y*d, (13.*d-24.)/11., d); }`;
   // First pass: every pixel's surface direction and piece number, so the next pass can look at its neighbours.
   const FG = `#version 300 es
   precision highp float; centroid in vec3 N; centroid in float Z; uniform float H, O; out vec4 o; void main(){ if(Z>H) discard; o=gl_FrontFacing?vec4(normalize(N)*.5+.5,O):vec4(.5,.5,1.,0.); }`;
   const FS = `#version 300 es
-  precision highp float; precision highp sampler2DShadow; centroid in vec3 V, N, P; centroid in float Z; uniform vec3 A, G, E, F; uniform float H, W, O, S, D, X, U; uniform vec2 K, T; uniform mat3 R, B, M;
+  precision highp float; precision highp sampler2DShadow; centroid in vec3 V, N, P; centroid in float Z; in float tint; uniform vec4 cell; uniform vec3 A, G, E, F; uniform float H, W, O, S, D, X, U; uniform vec2 K, T; uniform mat3 R, B, M;
   uniform sampler2DShadow Y; uniform highp sampler2D I, J; out vec4 o;
   vec3 seen(ivec2 q, vec2 s){ float d=24./(13.-11.*(texelFetch(J,q,0).r*2.-1.)); vec2 c=(vec2(q)+.5)/s*2.-1.; return vec3((c-T)*d/(D*K),D-d); }
   float ign(){ return fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))); }
@@ -39,20 +39,28 @@
       vec3 u=seen(q,s2)-V; float d=length(u)+1e-4; oc+=max(dot(n,u)/d-.12,0.)*smoothstep(.34,.05,d); }
     float ao=pow(clamp(1.-oc/18.*2.5,0.,1.),1.35);
     // Surface: fine grain and very faint layers, only as large as the screen can show
-    float metal=F.x, mm=S*px; vec3 up=R*M*vec3(0,0,1); float sd=1.-abs(dot(n0,up));
-    float f1=smoothstep(1.2,3.,mm*.20)*(1.-metal), f2=smoothstep(1.1,2.6,mm*.13)*(1.-metal);
+    float metal=F.x, plain=F.z>0.?0.:1., mm=S*px; vec3 al=A*tint;
+    if(F.z>1.5&&F.z<2.5){ float g=noise(vec3(P.x*.011,P.y*.05,P.z*.05)), h=noise(vec3(P.x*.02+4.,P.y*.42+g*5.,P.z*.42)), j=noise(vec3(P.x*.09,P.y*1.7,P.z*1.7)); al*=mix(.72,1.12,smoothstep(.15,.85,h*.62+j*.22+g*.2)); }       /* wood grain along x */
+    if(F.z>2.5){                                                                                                        // toy bricks: seams between pieces, each piece a hair off level and off shade
+      vec3 a=normalize(cross(dFdx(P),dFdy(P))), b=P; if(cell.w>1.5){ b=P.zxy; a=a.zxy; } a=abs(a); vec2 g=b.xy, c=cell.xy;      // cell: piece length, width, height; w = 0 long in x, 1 round a tube, 2 long in z and facing y
+      if(cell.w==1.){ g=vec2(b.x,(atan(b.z-24.,b.y)+3.1416)*20.); } else if(a.y>a.z&&a.y>=a.x){ g=b.xz; c.y=cell.z; } else if(a.x>a.z){ g=b.yz; c=vec2(cell.y*2.,cell.z); }
+      float w=floor(g.y/c.y), l=c.x*(hash(vec3(w,3.,cell.x))>.55?1.:.5); g.x+=floor(hash(vec3(w,9.,1.))*8.)*8.; vec2 i=vec2(floor(g.x/l),w), f=vec2(fract(g.x/l)*l,fract(g.y/c.y)*c.y); f=min(f,vec2(l,c.y)-f);
+      float pm=1./mm, d=min(f.x,f.y), gap=min(1.,.30/pm)*(1.-smoothstep(.10,.10+max(.14,pm),d)); vec3 h=vec3(hash(vec3(i,1.)),hash(vec3(i,2.)),hash(vec3(i,5.)))-.5; al*=(1.+h.x*.055)*(1.-.62*gap); n=normalize(n+h*.030); }
+    vec3 up=R*M*vec3(0,0,1); float sd=1.-abs(dot(n0,up));
+    float f1=smoothstep(1.2,3.,mm*.20)*(1.-metal)*plain, f2=smoothstep(1.1,2.6,mm*.13)*(1.-metal)*plain;
     if(f2>0.){ vec3 q=P*7.7; float c0=noise(q); vec3 g=vec3(noise(q+vec3(.35,0,0)),noise(q+vec3(0,.35,0)),noise(q+vec3(0,0,.35)))-c0; n=normalize(n-R*(M*g)*.034*f2); }
     n=normalize(n+up*sd*f1*.020*sin(31.4159*P.z));
     float k=F.y+(f2>0.?(noise(P*1.1)-.5)*.10*f2:0.), nv=max(dot(n,e),0.), sh=lit(n,ang); vec3 r=reflect(-e,n), l1=normalize(vec3(-.55,.85,.7)), q=vec3(1.45,.62,-.25)-V;
     vec3 kp=vec3(-1.5,1.75,1.75)-V; float d1=max((dot(n,normalize(kp))+.10)/1.10,0.)*sh*min(8.4/dot(kp,kp),2.), d2=pow(max(dot(n,normalize(q)),0.),1.25)/(.6+dot(q,q));
     vec3 dif=mix(vec3(.040,.036,.034),vec3(.235,.245,.265),n.y*.5+.5)*ao+d1*vec3(1.02,.995,.95)*mix(ao,1.,.6)+vec3(.055)*max(n.z,0.)*ao+E*d2*2.3*mix(ao,1.,.4);
-    vec3 f0=mix(vec3(.045),A,metal), fr=f0+(max(vec3(1.-k*.8),f0)-f0)*pow(1.-nv,5.);
+    vec3 f0=mix(vec3(.045),al,metal), fr=f0+(max(vec3(1.-k*.8),f0)-f0)*pow(1.-nv,5.);
     float so=clamp(pow(nv+ao,1.4)-1.+ao,0.,1.);
-    vec3 c=A*dif*(1.-metal)+fr*mix(studio(r,k,mix(sh,1.,metal),1.-.6*metal),vec3(.30),metal*.35)*mix(so,1.,.15+.35*metal);
+    vec3 c=al*dif*(1.-metal)+fr*mix(studio(r,k,mix(sh,1.,metal),1.-.6*metal),vec3(.30),metal*.35)*mix(so,1.,.15+.35*metal);
+    if(F.z>.4&&F.z<1.5){ float fc=.05+.95*pow(1.-nv,5.); vec3 sky=studio(r,.012,mix(sh,1.,.35),.7)+vec3(.42,.43,.45)*smoothstep(-.03,.05,r.y)*smoothstep(.75,.12,r.y); c=c*(1.-fc)+sky*fc*mix(so,1.,.2); }                 // clear coat over paint and glass
     c=mix(c*1.12,G*G*1.4,glow*.8); c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);
     c=pow(clamp(c,0.,1.),vec3(1./2.2)); o=vec4(c+(ign()-.5)/255.,1.)*U; }`;
   const VQ = `#version 300 es
-  in vec3 p; uniform mat3 R, M, B; uniform vec3 C, L; uniform float Q, S, H; void main(){ vec3 m=M*(p*Q)+L; m.z=min(m.z,H); vec3 q=B*(R*(m-C)*S)*.36; gl_Position=vec4(q*2.,1.); }`;
+  in vec3 p, s, o; uniform mat3 R, M, B; uniform vec3 C, L; uniform float Q, S, H; void main(){ vec3 m=M*(p*Q*s+o)+L; m.z=min(m.z,H); vec3 q=B*(R*(m-C)*S)*.36; gl_Position=vec4(q*2.,1.); }`;
   const FQ = `#version 300 es
   precision mediump float; void main(){}`;
   const VL = `#version 300 es
@@ -79,10 +87,11 @@
       at.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error("3D program: " + gl.getProgramInfoLog(p));
       const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
       return { p, u }; };
-    const solid = prog(VS, FS, ["p", "n"]), depth = prog(VS, FD, ["p", "n"]), look = prog(VS, FG, ["p", "n"]), line = prog(VL, FL, ["a", "b"]), shade = prog(VQ, FQ, ["p"]), cache = {}, SZ = 1024;
+    const AT = ["p", "n", "s", "o", "t"], solid = prog(VS, FS, AT), depth = prog(VS, FD, AT), look = prog(VS, FG, AT), line = prog(VL, FL, ["a", "b"]), shade = prog(VQ, FQ, AT), cache = {}, SZ = 1024;
     const tex = gl.createTexture(), fbo = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SZ, SZ);
     for (const [k, x] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, x);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.vertexAttrib3f(2, 1, 1, 1); gl.vertexAttrib3f(3, 0, 0, 0); gl.vertexAttrib1f(4, 1);       // one copy, as it is, unless a shape brings its own list
     gl.useProgram(solid.p); gl.uniform1i(solid.u.Y, 0); gl.uniform1i(solid.u.I, 1); gl.uniform1i(solid.u.J, 2);
     let gb = null; const gbuf = (w, h) => { if (gb && gb.w === w && gb.h === h) return gb.f; if (gb) { gb.t.forEach(t => gl.deleteTexture(t)); gl.deleteFramebuffer(gb.f); }
       gb = { w, h, f: gl.createFramebuffer(), t: [] }; gl.bindFramebuffer(gl.FRAMEBUFFER, gb.f);
@@ -107,6 +116,7 @@
     const mesh = id => { if (cache[id]) return cache[id]; const d = PARTS[id], m = cache[id] = Object.assign({}, d);
       const buf = (t, b) => { gl.bindBuffer(t, gl.createBuffer()); gl.bufferData(t, b, gl.STATIC_DRAW); };
       m.tri = gl.createVertexArray(); gl.bindVertexArray(m.tri); const f = geo[id] = geo[id] || curves(d); buf(gl.ARRAY_BUFFER, f); m.n = f.length / 6; for (const i of [0, 1]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i * 12); }
+      if (d.at) { const a = Float32Array.from(new Int16Array(bytes(d.at)), x => x / 20); m.many = a.length / 7; buf(gl.ARRAY_BUFFER, a); [[2, 3, 12], [3, 3, 0], [4, 1, 24]].forEach(([i, n, at]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 28, at); gl.vertexAttribDivisor(i, 1); }); }
       m.lin = gl.createVertexArray(); gl.bindVertexArray(m.lin); const e = bytes(d.e); buf(gl.ARRAY_BUFFER, e); m.en = e.byteLength / 12;
       for (const i of [0, 1]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.SHORT, true, 12, i * 6); gl.vertexAttribDivisor(i, 1); }
       gl.bindVertexArray(null); return m; };
@@ -128,16 +138,18 @@
       const q = scene(); layout(q); const cut = v.H >= 1 ? 1e4 : v.H <= 0 ? -1e4 : q.z0 + v.H * (q.h - q.z0);
       const base = (g, t) => { const M = mesh(t.id); gl.useProgram(g.p); gl.uniformMatrix3fv(g.u.R, true, R); gl.uniformMatrix3fv(g.u.M, true, t.M || rx(t.ang || 0)); gl.uniform3fv(g.u.C, C); gl.uniform3fv(g.u.L, t.L || [0, 0, 0]);
         gl.uniform1f(g.u.Q, M.q); gl.uniform1f(g.u.S, S); if (g.u.B && g !== line) gl.uniformMatrix3fv(g.u.B, true, LB); if (g !== shade) { gl.uniform1f(g.u.D, D); gl.uniform2fv(g.u.K, K); gl.uniform2f(g.u.T, v.x + v.off[0] * Math.min(1, Hh / W), v.y + v.off[1] * Math.min(1, W / Hh)); } gl.uniform1f(g.u.H, cut); return M; };
+      const fill = M => { gl.bindVertexArray(M.tri); M.many ? gl.drawArraysInstanced(gl.TRIANGLES, 0, M.n, M.many) : gl.drawArrays(gl.TRIANGLES, 0, M.n); };
       const tri = (g, t, i = 0) => { const M = base(g, t); if (g === solid || g === look) gl.uniform1f(g.u.O, (i % 250 + 1) / 255);
-        if (g === solid) { gl.uniform3fv(g.u.A, lin(t.color || v.color)); gl.uniform3fv(g.u.G, rgb(v.glow)); gl.uniform3fv(g.u.E, lin(v.rim)); gl.uniform3f(g.u.F, t.metal ? 1 : 0, t.metal ? .24 : t.gloss || .30, 0); gl.uniform1f(g.u.X, v.round); gl.uniform1f(g.u.U, t.a || 1); gl.uniform1f(g.u.W, v.H > 0 && v.H < 1 ? 1 : 0); }
-        gl.bindVertexArray(M.tri); gl.drawArrays(gl.TRIANGLES, 0, M.n); };
+        if (g === solid) { gl.uniform3fv(g.u.A, lin(t.color || v.color)); gl.uniform3fv(g.u.G, rgb(v.glow)); gl.uniform3fv(g.u.E, lin(v.rim)); gl.uniform3f(g.u.F, t.metal ? 1 : 0, t.gloss || (t.metal ? .24 : .30), t.coat ? 1 : t.glass ? .5 : t.wood ? 2 : t.brick ? 3 : t.plain ? .2 : 0); gl.uniform4fv(g.u.cell, t.brick || [1, 1, 1, 0]); gl.uniform1f(g.u.X, t.fine ? Math.min(v.round, t.fine * S) : v.round); gl.uniform1f(g.u.U, t.a || 1); gl.uniform1f(g.u.W, v.H > 0 && v.H < 1 ? 1 : 0); }
+        fill(M); };
       if (v.H > 0) { gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, SZ, SZ); gl.depthMask(true); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT);
-        for (const t of q.it) { if (t.far || t.a) continue; const M = base(shade, t); gl.bindVertexArray(M.tri); gl.drawArrays(gl.TRIANGLES, 0, M.n); } 
-        gl.bindFramebuffer(gl.FRAMEBUFFER, gbuf(canvas.width, canvas.height)); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); q.it.forEach((t, i) => t.a || tri(look, t, i)); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+        for (const t of q.it) { if (t.far || (t.a && !(t.whole && t.a > .5))) continue; fill(base(shade, t)); }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, gbuf(canvas.width, canvas.height)); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); q.it.forEach((t, i) => t.a && !(t.whole && t.a > .5) || tri(look, t, i)); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
       gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
       if (v.H > 0) q.it.forEach((t, i) => t.a || tri(solid, t, i));
-      const clear = q.it.filter(t => t.a);           // see-through pieces (a = 0..1): drawn last, with their edges
-      if (clear.length) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.CULL_FACE); for (const t of clear) tri(solid, t, 249); gl.disable(gl.CULL_FACE);
+      const clear = q.it.filter(t => t.a), whole = clear.filter(t => t.whole);           // see-through pieces (a = 0..1): drawn last, with their edges
+      if (clear.length) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.CULL_FACE);
+        if (whole.length) { gl.colorMask(false, false, false, false); gl.depthMask(true); whole.forEach(t => tri(look, t, 248)); gl.colorMask(true, true, true, true); gl.depthMask(false); } for (const t of clear) tri(solid, t, t.whole ? q.it.indexOf(t) : 249); gl.disable(gl.CULL_FACE);     // whole: these fade together as one solid, so its own far sides never show through
         for (const t of clear) { const M = base(line, t); if (!M.en) continue; gl.uniform1f(line.u.H, -1e4); gl.uniform2f(line.u.X, canvas.width / 2, canvas.height / 2); gl.uniform1f(line.u.B, v.thick * dpr / 2); gl.bindVertexArray(M.lin); gl.uniform4fv(line.u.I, [...rgb(v.ink), Math.min(1, t.a * 2)]); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, M.en); }
         gl.depthMask(true); gl.disable(gl.BLEND); }
       if (v.H < 1) { gl.colorMask(false, false, false, false); q.it.forEach(t => tri(depth, t)); gl.colorMask(true, true, true, true);
