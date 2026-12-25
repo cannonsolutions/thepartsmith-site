@@ -126,7 +126,7 @@
   // The address changes too, so Back closes it and it can be shared.
   let ready = false;                                   // opened straight from a link: nothing to lift from, so it's simply there
   const SIZE = .47, EASE = "cubic-bezier(.2,0,0,1)", TURN = { hinge: .3, 75457: .24, 10318: -.22, diecast: .24 }, front = id => ({ yaw: cards[id].yaw + TURN[id], pitch: cards[id].pitch + .03 }), home = id => ({ items: null, c: null, r: 0, h: 0, z0: 0, tilt: 1, round: .017, off: [0, 0], ...cards[id] });
-  let shapes = null; const load = () => shapes = shapes || new Promise((ok, no) => { const j = document.createElement("script"); j.src = "shapes.js"; j.onload = ok; j.onerror = () => { shapes = null; j.remove(); no(); }; document.head.append(j); });
+  let shapes = null; const load = () => shapes = shapes || new Promise((ok, no) => { const j = document.createElement("script"); j.src = "shapes.js?v=f6fe33ce54"; j.onload = ok; j.onerror = () => { shapes = null; j.remove(); no(); }; document.head.append(j); });
   const tabs = (d, on) => { d.classList.toggle("using", on); d.querySelectorAll(".views button").forEach((b, i) => b.setAttribute("aria-pressed", !!i === on)); d.querySelectorAll(".steps li button").forEach(b => b.removeAttribute("aria-current")); };
   // The move between card and panel. Every piece only slides, scales or fades, so the browser can keep it smooth.
   const fly = (n, open, done) => { const { id, d, el, ghost } = n, cell = ghost.closest("li").getBoundingClientRect(), D = d.getBoundingClientRect(), E = el.getBoundingClientRect(), ms = open ? 520 : 380;
