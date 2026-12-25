@@ -77,7 +77,7 @@
 
   // 2. Cards print as they arrive, then the card and its part turn toward the cursor, sideways and up and down
   // `off` centers a part by its outline: right and up, as a share of the picture
-  const cards = { hinge: { ...BOX, items: hinge(30), tilt: 0, yaw: .8, pitch: .25, size: .4 }, 75457: { id: "75457", tilt: 0, yaw: Math.PI - .55, pitch: .28, size: .45, off: [-.1, .015] }, 10318: { id: "10318", yaw: -.6, pitch: .3, size: .45, off: [-.195, -.115] }, diecast: { id: "diecast", yaw: -.65, pitch: .22, size: .46 } }, stages = {}; let now = null; // now = the open close-up
+  const cards = { hinge: { ...BOX, items: hinge(30), tilt: 0, yaw: .8, pitch: .25, size: .4 }, 75457: { id: "75457", tilt: 0, yaw: Math.PI - .55, pitch: .28, size: .45, off: [-.1, .015] }, 10318: { id: "10318", yaw: -.6, pitch: .3, size: .45, off: [-.195, -.115] }, diecast: { id: "diecast", yaw: -.65, pitch: .22, size: .46 }, spacers: { id: "spacers", tilt: 0, yaw: -.38, pitch: .82, size: .47, off: [-.07, .02] } }, stages = {}; let now = null; // now = the open close-up
   const setup = {}, level = {};                          // per part: build its 3D scene now; ease its card flat
   all("[data-part]").forEach((c, i) => { const id = c.dataset.part, o = cards[id], l = c.parentElement; setup[id] = prep(c, () => { const s = Stage(c); let a = [0, 0], spin = .9;
     const pose = () => { if (s && (!now || now.el !== c)) s.set({ yaw: o.yaw + spin + a[0] * .8, pitch: o.pitch + a[1] * .7 }); };
@@ -119,6 +119,12 @@
         if (T > 2) it.push({ id: "gate", color: "#d9691e", M: BED, L: [26.6 + 90 * (1 - part(T, 2.12, 2.5)), -21.3, z + gz + 6] }); });
       if (T > 1) { const L = [0, -330 * (1 - part(T, 1.05, 1.85)), 0]; it.push({ id: "u_frame", color: CLAY, M: HUNG, L }); if (hull > .01) for (const [n, color, k] of [["hull", "#8d949a", [64, 16, 3.2, 2]], ["trench", "#3c4146"], ["bits", "#8d949a"], ["dark", "#596066"], ["studs", "#8d949a"], ["tubes", "#33383d"], ["glow", "#e8701a"]]) it.push({ id: "u_ship" + n, color, brick: k || [999, 999, 999, 2], fine: .8, gloss: .16, a: hull, whole: 1, M: HUNG, L }); }
       return { items: it, ...cam(T, [[0, 0, -20, 183, 235, -.6, .2], [1, 0, -20, 183, 235, -.5, .16], [1.3, 0, -90, 205, 800, -.62, .12], [1.5, 0, -90, 205, 800, -.62, .12], [2, 0, -40, 200, 262, -.78, .14], [2.15, 0, -22, 34, 80, .62, .42], [2.62, 0, -22, 34, 80, .55, .4], [3, 0, -90, 205, 800, -.75, .1]]) }; },
+    // x runs along the arm, the headshell's underside is z = 0. Screws come out, the cartridge drops, a 3 mm spacer slides in, all three close up.
+    spacers: T => { const gap = 13 * part(T, .42, .9) - 10 * part(T, 2, 2.35), out = 18 * (part(T, .05, .42) - part(T, 2.4, 2.85)), k = part(T, 1.1, 1.75), M = [0, -1, 0, 1, 0, 0, 0, 0, 1];
+      const it = [{ id: "u_headshell", color: "#c4c8cd", metal: 1, gloss: .3 }, { id: "u_armtube", color: "#c4c8cd", metal: 1, gloss: .22 }, { id: "u_cart", color: "#3a4048", gloss: .3, L: [0, 0, -gap] }, { id: "u_carttip", color: "#a9afb7", gloss: .3, L: [0, 0, -gap] }];
+      for (const y of [-6.35, 6.35]) it.push({ id: "u_cartscrew", color: STEEL, metal: 1, L: [0, y, 2.4 + out] });
+      if (T > 1) it.push({ id: "spacer", color: "#d9691e", M, L: [0, -70 * (1 - k), -3 - (gap - 3) * .5] });
+      return { items: it, ...cam(T, [[0, 4, 0, -3, 27, -.6, .32], [1, 4, 0, -3, 31, -.5, .3], [2, 2, -2, -4, 29, -.72, .3], [3, 3, 0, -4, 25, -.35, .16]]) }; },
     hinge: T => { const deg = 55 * (1 - part(T, 2.1, 2.8)), drop = 46 * (1 - part(T, .15, .75)), it = [["plinth", "#30353c"], ["platter", "#c4c8cd", 1], ["record", "#17191c"], ["label", "#d9691e"], ["tonearm", "#c4c8cd", 1]].map(([n, color, metal]) => ({ id: "u_" + n, color, metal, gloss: .35 }));
       for (const x of [-150, 150]) for (const p of hinge(deg)) it.push({ ...p, L: [p.L[0] + x, p.L[1], p.L[2] + drop] });
       if (T > 1) { const a = deg * RAD, k = 170 * (1 - part(T, 1.1, 1.8)); it.push({ id: "u_lid", color: "#c3ccd6", a: .2 * part(T, 1.02, 1.3), ang: a, gloss: .12, L: [0, -Math.sin(a) * k, 7.15 + Math.cos(a) * k] }); }
@@ -127,8 +133,8 @@
   // A closer look: the part lifts out of its card, live, and turns a little as it comes; a white sheet opens out from the card behind it.
   // The address changes too, so Back closes it and it can be shared.
   let ready = false;                                   // opened straight from a link: nothing to lift from, so it's simply there
-  const SIZE = .47, EASE = "cubic-bezier(.2,0,0,1)", TURN = { hinge: .3, 75457: .24, 10318: -.22, diecast: .24 }, front = id => ({ yaw: cards[id].yaw + TURN[id], pitch: cards[id].pitch + .03 }), home = id => ({ items: null, c: null, r: 0, h: 0, z0: 0, tilt: 1, round: .017, off: [0, 0], ...cards[id] });
-  let shapes = null; const load = () => shapes = shapes || new Promise((ok, no) => { const j = document.createElement("script"); j.src = "shapes.js?v=92d78de258"; j.onload = ok; j.onerror = () => { shapes = null; j.remove(); no(); }; document.head.append(j); });
+  const SIZE = .47, EASE = "cubic-bezier(.2,0,0,1)", TURN = { hinge: .3, 75457: .24, 10318: -.22, diecast: .24, spacers: .2 }, front = id => ({ yaw: cards[id].yaw + TURN[id], pitch: cards[id].pitch + .03 }), home = id => ({ items: null, c: null, r: 0, h: 0, z0: 0, tilt: 1, round: .017, off: [0, 0], ...cards[id] });
+  let shapes = null; const load = () => shapes = shapes || new Promise((ok, no) => { const j = document.createElement("script"); j.src = "shapes.js?v=223c2c6d85"; j.onload = ok; j.onerror = () => { shapes = null; j.remove(); no(); }; document.head.append(j); });
   const tabs = (d, on) => { d.classList.toggle("using", on); d.querySelectorAll(".views button").forEach((b, i) => b.setAttribute("aria-pressed", !!i === on)); d.querySelectorAll(".steps li button").forEach(b => b.removeAttribute("aria-current")); };
   // The move between card and panel. Every piece only slides, scales or fades, so the browser can keep it smooth.
   const fly = (n, open, done) => { const { id, d, el, ghost } = n, cell = ghost.closest("li").getBoundingClientRect(), D = d.getBoundingClientRect(), E = el.getBoundingClientRect(), ms = open ? 520 : 380;
@@ -158,7 +164,7 @@
     // on a phone the buttons sit over the top 58 px of the picture, so the scene is drawn a little smaller and lower, clear of them
     const room = () => { const h = innerHeight * .46, k = innerWidth <= 760 ? Math.min(.4, 58 / h) : 0; return { size: SIZE * (1 - k), off: [0, -k] }; };
     const show = () => { if (!using) return s.set(v); const { yaw, pitch, ...f } = USES[id](T); if (!held) { v.yaw = yaw; v.pitch = pitch; }
-      if (id !== "hinge") v.yaw = clamp(v.yaw, -1.35, 1.35); v.pitch = clamp(v.pitch, -.35, 1.1);                 // stay on the room side of the wall
+      if (id !== "hinge" && id !== "spacers") v.yaw = clamp(v.yaw, -1.35, 1.35); v.pitch = clamp(v.pitch, -.35, 1.1);                 // stay on the room side of the wall
       s.set({ ...f, tilt: 0, round: .012, ...room(), ...v }); };
     // swing(to, ms): turns the part to a new angle, gently at both ends
     const swing = (to, ms, soft = inOut) => { cancelAnimationFrame(slide); if (calm) { Object.assign(v, to); return show(); } const from = { ...v }; let t0; const f = t => { t0 = t0 ?? t; const k = clamp((t - t0) / ms), e = soft(k); for (const q in to) v[q] = mix(from[q], to[q], e); show(); if (k < 1) slide = requestAnimationFrame(f); }; slide = requestAnimationFrame(f); };
