@@ -1,64 +1,116 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Partsmith: printed repair parts and display mounts</title>
-<meta name="description" content="Printed repair parts and display mounts, designed from the original and tested before they&#x27;re listed.">
-<link rel="icon" href="img/favicon.png"><meta property="og:title" content="The Partsmith">
-<meta property="og:description" content="Printed repair parts and display mounts, designed from the original and tested before they&#x27;re listed."><meta property="og:image" content="https://thepartsmith.com/img/logo.png">
-<style>
-:root{--ink:#181c22;--paper:#f8f8f6;--card:#ffffff;--muted:#5f6670;--line:#e3e4e1;--accent:#d9650f;--soft:#fcebdd}
-@media (prefers-color-scheme:dark){:root{--paper:#121418;--card:#1b1e24;--muted:#a3a9b2;--line:#2b2f36;--soft:#20262a}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-@media (prefers-color-scheme:dark){body{color:#eceef1}}
-a{color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
-header{background:#181c22;color:#fff;border-top:6px solid var(--accent)}
-header .wrap{display:flex;align-items:center;gap:20px;padding-top:36px;padding-bottom:36px;flex-wrap:wrap}
-header img{width:96px;height:96px;border-radius:50%}
-header h1{margin:0;font-size:clamp(28px,5vw,44px);letter-spacing:.04em;text-transform:uppercase;font-weight:900}
-header p{margin:6px 0 0;color:#c9ced6;max-width:640px}
-.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px;margin-top:16px}
-.btn:hover{filter:brightness(1.08)}
-.btn.off,.btn.off:hover{background:transparent;border:2px solid #5f6670;color:#e3e6ea;filter:none}
-header .btn{margin-top:14px}
-h2{font-size:22px;margin:40px 0 16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.card img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block;background:#f8f8f8}
-.card .ph{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--soft)}
-.card .ph img{width:40%;height:auto;aspect-ratio:1;background:none;border-radius:50%}
-.card .body{padding:14px 16px 18px;display:flex;flex-direction:column;flex:1}
-.card h3{margin:0 0 6px;font-size:18px}
-.card p{margin:0;color:var(--muted);flex:1}
-.card .btn{align-self:flex-start}
-.soon{display:inline-block;margin-top:16px;font-weight:700;color:var(--accent)}
-.promise{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:8px}
-.promise div{background:var(--soft);border-radius:12px;padding:14px 16px}
-.promise b{display:block}
-.promise span{color:var(--muted);font-size:15px}
-footer{margin-top:48px;border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:14px}
-footer p{margin:6px 0}
-</style></head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>The Partsmith: 3D printed repair parts and display mounts</title>
+<meta name="description" content="Repair parts and display mounts, designed and 3D printed in Minnesota. Turntable hinges, wall mounts and 1/24 diecast stands.">
+<meta name="theme-color" content="#181c22">
+<link rel="preload" href="fonts/BigShoulders-Bold.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/InstrumentSans-Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="icon" href="img/favicon.png"><link rel="stylesheet" href="style.css">
+<script src="parts.js" defer></script><script src="stage.js" defer></script><script src="app.js" defer></script>
+<meta property="og:title" content="The Partsmith">
+<meta property="og:description" content="Repair parts and display mounts, designed and 3D printed in Minnesota. Turntable hinges, wall mounts and 1/24 diecast stands."><meta property="og:url" content="https://thepartsmith.com/"><meta property="og:image" content="https://thepartsmith.com/img/logo.png">
+</head>
 <body>
-<header><div class="wrap"><img src="img/logo.png" alt="The Partsmith logo">
-<div><h1>The Partsmith</h1><p>Printed repair parts and display mounts, designed from the original and tested before they&#x27;re listed.</p>
-<span class="btn off">eBay listings opening soon</span></div></div></header>
-<main class="wrap">
-<h2>What we make</h2>
-<div class="grid"><article class="card"><img src="img/75457.jpg" alt="Wall mount for set 75457" loading="lazy" width="900" height="900">
-<div class="body"><h3>Wall mount for set 75457</h3><p>Flush wall bracket kit with locking gates, template, screws and metal anchors.</p>
-<span class="soon">Opening soon</span></div></article><article class="card"><img src="img/10318.jpg" alt="Wall mount for set 10318" loading="lazy" width="900" height="900">
-<div class="body"><h3>Wall mount for set 10318</h3><p>Any-angle wall bracket with a 3 in stand-off. Black or white.</p>
-<span class="soon">Opening soon</span></div></article><article class="card"><img src="img/diecast.jpg" alt="1/24 diecast display stand" loading="lazy" width="900" height="900">
-<div class="body"><h3>1/24 diecast display stand</h3><p>One-piece 3-tier stand for a shelf or a wall, screws included. A 2-tier add-on fits on top.</p>
-<span class="soon">Opening soon</span></div></article><article class="card"><div class="ph"><img src="img/logo.png" alt=""></div>
-<div class="body"><h3>Dust cover hinges for turntables</h3><p>Model-specific replacement hinges.</p><span class="soon">Coming soon</span></div></article></div>
-<h2>Every order</h2>
-<div class="promise"><div><b>Ships next business day</b><span>Free USPS Ground Advantage with tracking.</span></div><div><b>Tough PETG</b><span>Stiffer and more heat-resistant than PLA.</span></div><div><b>Fit promise</b><span>If a part doesn&#x27;t fit, message us for a free reprint.</span></div><div><b>30-day returns</b><span>Money back on unused items.</span></div></div>
+<a class="skip" href="#parts">Skip to the parts</a>
+<header class="bar" id="top">
+<nav class="links" aria-label="Main"><a href="#parts">Parts</a><a href="#hinge">The hinge</a><a href="#orders">Orders</a></nav>
+<a class="brand" href="#top" aria-label="The Partsmith, back to the top"><img src="img/menu.png" alt="" width="44" height="44"><span translate="no">The Partsmith</span></a>
+<a class="mail" href="mailto:hello@thepartsmith.com">Email us</a>
+<details class="menu"><summary>Menu</summary><nav aria-label="Menu"><a href="#parts">Parts</a><a href="#hinge">The hinge</a><a href="#orders">Orders</a><a href="mailto:hello@thepartsmith.com">Email us</a></nav></details>
+</header>
+
+<main>
+<section class="hero dark">
+<canvas id="hero" tabindex="0" role="img" aria-label="3D model of our turntable dust cover hinge. Drag it, or use the arrow keys, to turn it."></canvas>
+<div class="hero-text">
+<h1><span class="sr">Parts for your turntable, your wall and your diecast cars</span><span aria-hidden="true"><span class="ln"><span>Parts</span></span><span class="ln"><span>for your</span></span></span></h1>
+<p class="pencil" aria-hidden="true"><span id="word">turntable</span></p>
+<p class="lead">Repair parts and display mounts, designed and 3D printed in Minnesota.</p>
+<p class="soon"><a class="btn" href="#parts">See the parts</a><span>eBay listings opening soon</span></p>
+</div>
+<p class="hint" aria-hidden="true">Drag to turn</p>
+</section>
+
+<section class="parts" id="parts">
+<div class="head"><h2><span class="ln"><span>What</span></span><span class="ln"><span>we make</span></span></h2>
+<p>Every part here starts as our own drawing. Set numbers only say what a part fits.</p></div>
+<ul class="cards">
+<li><div class="lean"><canvas data-part="75457" role="img" aria-label="Wall bracket with two raised side walls and screw holes in the back plate"></canvas><noscript><img class="still" src="img/75457.jpg" alt="Wall bracket with two raised side walls and screw holes in the back plate" width="800" height="800"></noscript><div class="cap"><h3>Wall mount for set 75457</h3><p>Opening soon. Template, screws and metal anchors included.</p><button class="more" type="button" data-open="75457" aria-label="Look closer: Wall mount for set 75457">Look closer</button></div></div></li>
+<li><div class="lean"><canvas data-part="10318" role="img" aria-label="Round wall plate with angle marks and a square post standing out from the middle"></canvas><noscript><img class="still" src="img/10318.jpg" alt="Round wall plate with angle marks and a square post standing out from the middle" width="800" height="800"></noscript><div class="cap"><h3>Wall mount for set 10318</h3><p>Opening soon. Any angle, 3 inches off the wall.</p><button class="more" type="button" data-open="10318" aria-label="Look closer: Wall mount for set 10318">Look closer</button></div></div></li>
+<li><div class="lean"><canvas data-part="diecast" role="img" aria-label="Three-tier stand with two tilted arms on each tier"></canvas><noscript><img class="still" src="img/diecast.jpg" alt="Three-tier stand with two tilted arms on each tier" width="800" height="800"></noscript><div class="cap"><h3>1/24 diecast display stand</h3><p>Opening soon. Three tiers, for a shelf or a wall.</p><button class="more" type="button" data-open="diecast" aria-label="Look closer: 1/24 diecast display stand">Look closer</button></div></div></li>
+<li><div class="lean"><canvas data-part="hinge" role="img" aria-label="Turntable hinge with a flat plate on top of a square stem"></canvas><noscript><img class="still" src="img/hinge.jpg" alt="Turntable hinge with a flat plate on top of a square stem" width="800" height="800"></noscript><div class="cap"><h3>Turntable dust cover hinge</h3><p>In the works. We’re matching the feel of the original.</p><button class="more" type="button" data-open="hinge" aria-label="Look closer: Turntable dust cover hinge">Look closer</button></div></div></li>
+</ul>
+</section>
+
+<section class="dial" id="hinge">
+<div class="pin">
+<div class="face"><svg id="face" viewBox="-300 -300 600 600" aria-hidden="true"></svg><canvas id="turn" role="img" aria-label="Side view of the hinge swinging from its rest position to its far stop"></canvas></div>
+<div class="side"><h2>Drawn from the original</h2><p>We took a genuine hinge apart and measured it with calipers. We drew ours to swing through the same positions.</p></div>
+<p class="read" aria-hidden="true"><b id="deg">55°</b><span id="pos" class="pencil">rest</span></p>
+</div>
+</section>
+
+<section class="pieces dark" id="pieces">
+<div class="pin">
+<canvas id="float" role="img" aria-label="The hinge’s body, plate, pin, cup and spring floating apart, then coming together"></canvas>
+<div class="piece-text"><h2><span class="ln"><span>Four pieces,</span></span><span class="ln"><span>one spring</span></span></h2>
+<p>In the works: a new hinge for the turntable lid that won’t stay up any more. The pieces are printed, the spring is steel.</p></div>
+</div>
+</section>
+
+<section class="orders" id="orders">
+<div class="order-text"><h2><span class="ln"><span>In the box,</span></span><span class="ln"><span>on the way</span></span></h2>
+<p>You’ll buy through eBay, so your payment and your order stay there. Listings open soon.</p>
+<p><a class="btn" href="mailto:hello@thepartsmith.com">Email hello@thepartsmith.com</a></p></div>
+<div class="printer"><div class="slot"></div><div class="feed"><div class="slip" id="slip">
+<img src="img/logo.png" alt="" width="128" height="128" loading="lazy"><p class="t">The Partsmith</p>
+<dl class="rows"><div><dt>Ships</dt><dd>Within 3 business days</dd></div><div><dt>Postage</dt><dd>Free, USPS Ground Advantage, US only</dd></div><div><dt>Doesn’t fit</dt><dd>We reprint it free</dd></div><div><dt>Returns</dt><dd>30 days, unused. You pay return shipping unless we got it wrong</dd></div></dl>
+<p class="pencil">thanks</p></div></div></div>
+</section>
 </main>
-<footer><div class="wrap">
-<p>Product pictures are CAD renders of our own designs until real photos replace them. Sets, models and cars are never included.</p>
-<p>Set numbers are used only to say what a product fits. LEGO® is a trademark of the LEGO Group of companies, which does not sponsor, authorize or endorse these products. Other names and numbers belong to their owners.</p>
-<p>The Partsmith is a brand of Cannon Consolidated, Minnesota.</p>
+
+<dialog class="look" id="look-75457" aria-labelledby="name-75457">
+<button class="shut" type="button" autofocus>Close</button>
+<div class="show"><div class="views" role="group" aria-label="Choose a view"><button type="button" aria-pressed="true">The part</button><button type="button" aria-pressed="false">In use</button></div>
+<div class="steps"><ol><li><button type="button">Screw both brackets on. The template marks the spots.</button></li><li><button type="button">Set the model’s own stand beam into them.</button></li><li><button type="button">Push a gate bar across each one until it clicks.</button></li></ol><p>Plain shapes stand in for the set. Gate bars shown in orange.</p></div>
+<p class="turn-hint" aria-hidden="true">Drag to turn</p></div>
+<div class="facts"><h2 id="name-75457">Wall mount for set 75457</h2><p>Hangs the model flat against the wall, level or at an angle.</p>
+<dl class="rows"><div><dt>Holds</dt><dd>By the model’s own stand beam. No glue, nothing to rebuild</dd></div><div><dt>In the box</dt><dd>End bracket (shown), open bracket, 2 gate bars, 8 screws, 8 metal anchors, full-size paper template</dd></div><div><dt>Wall</dt><dd>8 small holes. The template marks where they go</dd></div><div><dt>Full kit</dt><dd>Adds holders for the mini ship, the minifigure display and the name plaque</dd></div><div><dt>Made of</dt><dd>PETG, black or white</dd></div></dl>
+<p class="state">Opening soon on eBay. The set isn’t included.</p><p><a href="mailto:hello@thepartsmith.com?subject=Wall%20mount%20for%20set%2075457">Ask us about it</a></p></div>
+</dialog>
+<dialog class="look" id="look-10318" aria-labelledby="name-10318">
+<button class="shut" type="button" autofocus>Close</button>
+<div class="show"><div class="views" role="group" aria-label="Choose a view"><button type="button" aria-pressed="true">The part</button><button type="button" aria-pressed="false">In use</button></div>
+<div class="steps"><ol><li><button type="button">Turn the plate to any angle, then screw it on.</button></li><li><button type="button">Slide the model onto the tongue.</button></li><li><button type="button">It sits 3 inches off the wall.</button></li></ol><p>A plain shape stands in for the set.</p></div>
+<p class="turn-hint" aria-hidden="true">Drag to turn</p></div>
+<div class="facts"><h2 id="name-10318">Wall mount for set 10318</h2><p>The model slides on the way it does on its own stand. Turn the plate to the angle you like, then screw it to the wall.</p>
+<dl class="rows"><div><dt>Angle</dt><dd>Marks every 15 degrees</dd></div><div><dt>Off the wall</dt><dd>3&nbsp;in (75&nbsp;mm), to clear the engines</dd></div><div><dt>In the box</dt><dd>Wall plate with post, tongue plug, 3 screws, 3 anchors</dd></div><div><dt>Wall</dt><dd>3 small holes</dd></div><div><dt>Made of</dt><dd>PETG, black or white</dd></div></dl>
+<p class="state">Opening soon on eBay. The set isn’t included.</p><p><a href="mailto:hello@thepartsmith.com?subject=Wall%20mount%20for%20set%2010318">Ask us about it</a></p></div>
+</dialog>
+<dialog class="look" id="look-diecast" aria-labelledby="name-diecast">
+<button class="shut" type="button" autofocus>Close</button>
+<div class="show"><div class="views" role="group" aria-label="Choose a view"><button type="button" aria-pressed="true">The part</button><button type="button" aria-pressed="false">In use</button></div>
+<div class="steps"><ol><li><button type="button">Stand it on a shelf, or screw it to a wall.</button></li><li><button type="button">Set each car in by its wheels.</button></li><li><button type="button">Add the 2-tier pack for five cars, screwed to the wall.</button></li></ol><p>Plain shapes stand in for your cars.</p></div>
+<p class="turn-hint" aria-hidden="true">Drag to turn</p></div>
+<div class="facts"><h2 id="name-diecast">1/24 diecast display stand</h2><p>Shows your cars side-on, so the paint and door numbers face you.</p>
+<dl class="rows"><div><dt>Size</dt><dd>8.3&nbsp;in tall, 5.8&nbsp;in wide, 4.1&nbsp;in&nbsp;deep</dd></div><div><dt>Fits</dt><dd>1/24 cars with 4.4 to 4.75&nbsp;in between the wheel centers</dd></div><div><dt>Holds</dt><dd>Each car by its wheels, tilted 15 degrees toward you</dd></div><div><dt>Grows</dt><dd>A 2-tier add-on makes it 5 tiers. Screw that size to a wall</dd></div><div><dt>In the box</dt><dd>3-tier stand, 4 screws, 4 anchors</dd></div><div><dt>Made of</dt><dd>PETG, black</dd></div></dl>
+<p class="state">Opening soon on eBay. Cars aren’t included.</p><p><a href="mailto:hello@thepartsmith.com?subject=1%2024%20diecast%20display%20stand">Ask us about it</a></p></div>
+</dialog>
+<dialog class="look" id="look-hinge" aria-labelledby="name-hinge">
+<button class="shut" type="button" autofocus>Close</button>
+<div class="show"><div class="views" role="group" aria-label="Choose a view"><button type="button" aria-pressed="true">The part</button><button type="button" aria-pressed="false">In use</button></div>
+<div class="steps"><ol><li><button type="button">The stem drops into the slot at the back of the turntable.</button></li><li><button type="button">The lid slides onto the plate.</button></li><li><button type="button">Lift the lid. The hinge is there to hold it up.</button></li></ol><p>Still in the works. A plain shape stands in for the turntable.</p></div>
+<p class="turn-hint" aria-hidden="true">Drag to turn</p></div>
+<div class="facts"><h2 id="name-hinge">Turntable dust cover hinge</h2><p>A new hinge for the turntable lid that won’t stay up any more.</p>
+<dl class="rows"><div><dt>Pieces</dt><dd>Four printed pieces and a steel spring</dd></div><div><dt>Swings</dt><dd>55 degrees each side of straight, like the original we measured</dd></div><div><dt>Still to do</dt><dd>Match the snap of the original</dd></div></dl>
+<p class="state">Not for sale yet.</p><p><a href="mailto:hello@thepartsmith.com?subject=Turntable%20dust%20cover%20hinge">Ask us about it</a></p></div>
+</dialog>
+
+<footer class="dark"><div class="foot">
+<nav aria-label="Footer"><a href="#parts">Parts</a><a href="policies.html#returns">Shipping and returns</a><a href="policies.html#privacy">Privacy</a><a href="policies.html#terms">Terms</a><a href="policies.html#contact">Contact</a></nav>
+<p>Pictures are computer renders of our own designs, not photos. Colors help tell the pieces apart. Sets, cars and turntables are never included.</p>
+<p>Set numbers are used only to say what a product fits. <span translate="no">LEGO®</span> is a trademark of the <span translate="no">LEGO</span> Group of companies, which does not sponsor, authorize or endorse these products. Other names and numbers belong to their owners.</p>
+<p>© 2026 The Partsmith, a brand of Cannon Consolidated, Minnesota, USA.</p>
 </div></footer>
 </body></html>
