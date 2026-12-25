@@ -210,11 +210,19 @@
   // 4. Pieces drift apart, then come together
   let fl = null; const seed = i => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
   const turnM = (a, b) => { const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b); return [ca, -sa * cb, sa * sb, sa, ca * cb, -ca * sb, 0, sb, cb]; };
-  // Spare pieces hang far behind in two columns, one each side of the hinge. They all drift at one speed, so they never meet. A phone has no room for them.
-  const FAR = 170, spares = innerWidth <= 760 ? [] : [[74, -74], [86, -26], [72, 24], [86, 72], ...(innerWidth > innerHeight * 1.5 ? [[-54, -66], [-58, -16], [-52, 36]] : [])];
-  const drift = follow($("#pieces"), p => { if (!fl) return; const u = clamp((p - .1) / .74), out = 1 - inOut(clamp((u - .45) / .5)), small = innerWidth <= 760, yaw = mix(.95, .35, p), c = Math.cos(yaw), s = Math.sin(yaw);
-    const bits = small ? [] : spares.map(([sx, z], i) => ({ far: 1, id: ["h_pin", "h_cup", "h_spring"][i % 3], metal: i % 3 === 2, color: ["#6b3410", "#33373e", "#6d6c6a"][i % 3], M: turnM(seed(i) * 6 + p * 1.6 * (seed(i + 9) - .5), seed(i + 20) * 6 + p * 2 * (seed(i + 40) - .4)), L: [sx * c + FAR * s, FAR * c - sx * s, z + p * 26] }));
-    fl.set({ ...BOX, c: [0, 1, mix(6, 19, out)], items: [...build(u), ...bits], r: small ? mix(44, 58, out) : mix(38, 50, out), tilt: 0, yaw, pitch: mix(.28, .12, p), rim: "#ff9226", H: 1, ...(small ? { x: 0, y: -.22, size: .5 } : { x: .43, y: -.06, size: .45 }) }); }, .45);
+  // Loose pieces float all around the hinge: spring, cup, pin, over and over. Each has its own spot on screen [across, up, how far behind], picked so that
+  // it stays clear of the real pieces, and of the others, through the whole scroll. They all drift up at one speed (.34 in all), so they never meet.
+  const SPOTS = [[[-1.08, -0.53, -2.4], [-0.82, -0.05, -3.9], [0.42, -1.01, -3.6], [0.74, 0.18, -4.1], [0.61, 0.92, -2.3], [-0.71, 0.74, -2.7], [-1.32, -0.87, -3], [0.57, -0.25, -3.6], [-0.62, -0.65, -5.6], [-0.06, 0.92, -4.4], [-0.67, -0.95, -4], [0.79, -0.79, -2.1], [-0.35, -1.02, -2.2], [0.1, -0.97, -3.6], [0.66, 0.55, -3], [0.4, -0.6, -2.1], [-0.82, 0.21, -1.5], [-0.96, -0.99, -4.7]],
+    [[0.63, 0.63, -1.6], [-0.58, -0.98, -2.6], [0.75, -1.27, -2.9], [-0.71, -0.43, -2.1], [0.8, -0.98, -1.9], [0.05, -1.55, -1.6], [0.79, -0.62, -3], [0.51, -1.58, -1.9], [-0.77, 0.7, -1.9]]], REACH = [8.7, 4.9, 9.3];          // laptop, phone; how far each kind reaches from its middle
+  // ...and any that would sit behind the words or be cut by the screen's edge is left out
+  const sink = small => !small ? .06 : innerHeight < 740 ? .34 : .22;          // how far below the middle the hinge sits; lower on short phones, clear of the words
+  const roomy = small => { const box = $("#float").getBoundingClientRect(), w = box.width / 2, h = box.height / 2, px = (small ? .5 : .45) * Math.min(box.width, box.height), words = [...document.querySelectorAll(".piece-text h2, .piece-text p")].map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); });
+    return SPOTS[+small].map((s, i) => [i, ...s]).filter(([i, x, y, z]) => { const r = REACH[i % 3] / (small ? 44 : 38) * 6.5 / (6.5 - z) * px, X = w * (small ? 1 : 1.43) + x * px, hi = h * (1 + sink(small)) - (y + .17) * px - r, lo = hi + .34 * px + 2 * r;
+      return X > r && X + r < 2 * w && !words.some(b => X - r < b.right - box.left + 14 && X + r > b.left - box.left - 14 && hi < b.bottom - box.top + 14 && lo > b.top - box.top - 14); }); };
+  let spots = null; addEventListener("resize", () => spots = null);
+  const drift = follow($("#pieces"), p => { if (!fl) return; const u = clamp((p - .1) / .74), out = 1 - inOut(clamp((u - .45) / .5)), small = innerWidth <= 760, yaw = mix(.95, .35, p); spots = spots || roomy(small);
+    const bits = spots.map(([i, x, y, z]) => ({ far: 1, id: ["h_pin", "h_cup", "h_spring"][i % 3], metal: i % 3 === 2, color: ["#6b3410", "#33373e", "#6d6c6a"][i % 3], M: turnM(seed(i) * 6 + p * 2.4 * (seed(i + 9) - .5), seed(i + 20) * 6 + p * 3 * (seed(i + 40) - .3)), view: [x, y + (p - .5) * .34, z] }));
+    fl.set({ ...BOX, c: [0, 1, mix(6, 19, out)], items: [...build(u), ...bits], r: small ? mix(44, 58, out) : mix(38, 50, out), tilt: 0, yaw, pitch: mix(.28, .12, p), rim: "#ff9226", H: 1, ...(small ? { x: 0, y: -sink(1), size: .5 } : { x: .43, y: -sink(0), size: .45 }) }); }, .45);
   prep($("#float"), () => { fl = Stage($("#float")); if (fl) { drift(); fl.draw(); } });
 
   // 5. The packing slip feeds out of the slot

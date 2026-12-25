@@ -129,9 +129,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #face text{font:700 17px Instrument,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 #face circle{fill:var(--card)}
 #face path{fill:none;stroke:var(--orange);stroke-width:7}
-.side{position:absolute;left:var(--pad);top:15vh;width:min(25vw,340px)}
-.side h2{font-size:clamp(44px,4.6vw,76px);margin-bottom:20px}
-.side p{color:var(--steel)}
+/* The words fill the space left of the dial, so the heading stays on two lines at any screen size (its longest line is 5.1 times its text size) */
+.side{--room:calc(56vw - min(40vh,25vw) - var(--pad) - 24px);position:absolute;left:var(--pad);top:15vh;width:var(--room)}
+.side h2{font-size:clamp(30px,calc(var(--room)/5.2),124px);margin-bottom:20px}
+.side p{color:var(--steel);font-size:clamp(17px,1.2vw,24px);max-width:32ch}
 .read{position:absolute;right:var(--pad);bottom:9vh;text-align:right}
 .read b{display:block;font:700 clamp(72px,10vw,160px)/.9 Shoulders,Impact,sans-serif;font-variant-numeric:tabular-nums}
 .read .pencil{font-size:clamp(28px,3vw,44px);color:#a84a08}
@@ -177,7 +178,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hero h1{font-size:clamp(60px,min(21vw,11.5vh),130px)}.lead{font-size:18px}
 .hero .soon{flex-wrap:nowrap}.hero .btn{flex:none}.hero .soon span{max-width:14ch;line-height:1.25}
 .cap{padding:0 12px 16px}.cap h3{font-size:16px}.cap p{font-size:15px}
-.side{top:84px;width:auto;right:var(--pad)}.side h2{margin-bottom:12px}
+.side{top:84px;width:auto;right:var(--pad)}.side h2{font-size:44px;margin-bottom:12px}.side p{max-width:none}
 .face{width:min(92vw,56vh);left:50%;top:57%}.read{bottom:4vh}
 .piece-text{top:84px;right:var(--pad)}.piece-text p{margin-top:12px;font-size:17px}
 .orders{grid-template-columns:1fr}.printer{margin-top:16px}

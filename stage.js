@@ -157,9 +157,11 @@
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.BLEND); gl.bindTexture(gl.TEXTURE_2D, sum.t[1]); gl.uniform1f(blend.u.X, 1 / k); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0);
         jig = [0, 0, 0]; if (k < STILL) fine = requestAnimationFrame(step); else drop(); };
       fine = requestAnimationFrame(step); };
+    // `view`: a piece placed by where it shows on screen [across, up, behind] instead of in the model; its middle goes there
+    const spot = (t, m) => { const [x, y, z] = t.view, k = (D - z) / D / S, a = x * k, b = y * k, c = z / S, M = t.M; return [0, 1, 2].map(i => C[i] + R[i] * a + R[3 + i] * b + R[6 + i] * c - (M[i * 3] * m.c[0] + M[i * 3 + 1] * m.c[1] + M[i * 3 + 2] * m.c[2])); };
     const paint = () => {
       const q = scene(); layout(q); const cut = v.H >= 1 ? 1e4 : v.H <= 0 ? -1e4 : q.z0 + v.H * (q.h - q.z0);
-      const base = (g, t) => { const M = mesh(t.id); gl.useProgram(g.p); gl.uniformMatrix3fv(g.u.R, true, R); gl.uniformMatrix3fv(g.u.M, true, t.M || rx(t.ang || 0)); gl.uniform3fv(g.u.C, C); gl.uniform3fv(g.u.L, t.L || [0, 0, 0]);
+      const base = (g, t) => { const M = mesh(t.id); gl.useProgram(g.p); gl.uniformMatrix3fv(g.u.R, true, R); gl.uniformMatrix3fv(g.u.M, true, t.M || rx(t.ang || 0)); gl.uniform3fv(g.u.C, C); gl.uniform3fv(g.u.L, t.view ? spot(t, M) : t.L || [0, 0, 0]);
         gl.uniform1f(g.u.Q, M.q); gl.uniform1f(g.u.S, S); if (g.u.B && g !== line) gl.uniformMatrix3fv(g.u.B, true, LB); if (g !== shade) { gl.uniform1f(g.u.D, D); gl.uniform2fv(g.u.K, K); gl.uniform2f(g.u.T, v.x + v.off[0] * Math.min(1, Hh / W) + jig[0], v.y + v.off[1] * Math.min(1, W / Hh) + jig[1]); } gl.uniform1f(g.u.H, cut); return M; };
       const fill = M => { gl.bindVertexArray(M.tri); M.many ? gl.drawArraysInstanced(gl.TRIANGLES, 0, M.n, M.many) : gl.drawArrays(gl.TRIANGLES, 0, M.n); };
       const tri = (g, t, i = 0) => { const M = base(g, t); if (g === solid || g === look) gl.uniform1f(g.u.O, (i % 250 + 1) / 255);
