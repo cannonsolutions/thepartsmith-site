@@ -25,7 +25,7 @@
 
   // reveal headings once
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .35 });
-  all("h1, h2").forEach(h => io.observe(h));
+  all("h2").forEach(h => io.observe(h));                  // the opening headline shows by itself, in style.css
 
   // tween(ms, fn): runs fn(0..1); jumps to the end when motion is reduced
   const tween = (ms, fn, done) => { if (calm) { fn(1); done && done(); return; } let t0; const f = t => { t0 = t0 ?? t; const k = clamp((t - t0) / ms); fn(k); k < 1 ? requestAnimationFrame(f) : done && done(); }; requestAnimationFrame(f); };
@@ -66,12 +66,12 @@
     addEventListener("resize", () => show()); grab(hc, v, show);
     if (!calm) { let was = 0; const g = glide(([p]) => { open = mix(38, -20, p); show(); }, 20); addEventListener("scroll", () => { const p = clamp(scrollY / innerHeight); if (p !== was) g.to([was = p]); }, { passive: true }); }
   } else setTimeout(drain);
-  // the pencilled word: types three things, then stays on the first; over in under 5 seconds
+  // the pencilled word: starts as it is on the page, types two more things, then comes back to the first; over in under 5 seconds
   const word = $("#word"), words = ["turntable", "wall", "diecast cars", "turntable"];
-  if (!calm) { let i = 0, n = 0, back = false; word.textContent = "";
+  if (!calm) { let i = 0, n = words[0].length, back = true;
     const type = () => { const w = words[i]; n += back ? -1 : 1; word.textContent = w.slice(0, n); let ms = back ? 18 : 48;
       if (!back && n === w.length) { if (i === words.length - 1) return; back = true; ms = 520; } else if (back && !n) { back = false; i++; ms = 90; } setTimeout(type, ms); };
-    setTimeout(type, 900); }
+    setTimeout(type, 1300); }
 
   // 2. Cards print as they arrive, then the card and its part turn toward the cursor, sideways and up and down
   // `off` centers a part by its outline: right and up, as a share of the picture
@@ -108,11 +108,11 @@
       for (const i of [0, 1]) { const k = clamp((T - 2 - i * .14) / .36); if (k > 0) { it.push({ id: "tier", color: INK, M: HUNG, L: [0, 0, (3 + i) * P + 120 * (1 - part(k, 0, 1))] }); if (T > 2.4) for (const x of [-22, 22]) it.push(screw(x, -6, (3 + i) * P + 50.5, part(T, 2.4, 2.6))); } }
       for (const i of [3, 4]) car(i, clamp((T - 2.52 - (i - 3) * .12) / .36));
       return { items: it, ...cam(T, [[0, 0, -50, 105, 165, -.62, .22], [1, 0, -50, 105, 165, -.5, .2], [2, 0, -55, 115, 172, -.75, .14], [2.4, 0, -50, 178, 232, -.6, .16], [3, 0, -50, 178, 232, -.5, .16]]) }; },
-    10318: T => { const a = 25 * RAD * part(T, .08, .55), t = [Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a), 0, 0, 0, 1], M = X3(OUT, t), it = [wall(3200, 2400, 0), { id: "10318", color: INK, M }, { id: "plug", color: INK, M, L: [0, -63, 0] }];
+    10318: T => { const a = 25 * RAD * part(T, .08, .55), t = [Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a), 0, 0, 0, 1], M = X3(OUT, t), it = [wall(9000, 5000, 0), { id: "10318", color: INK, M }, { id: "plug", color: INK, M, L: [0, -63, 0] }];
       for (const d of [90, 210, 330]) { const q = d * RAD + a; it.push(screw(39 * Math.cos(q), -6, 39 * Math.sin(q), part(T, .55, .9))); }
       if (T > 1.02) for (const [n, color, k] of [["jetbody", "#eef0f0", [32, 15.7, 9.6, 1]], ["jetwing", "#eef0f0", [32, 16, 3.2, 0]], ["jetstuds", "#eef0f0"], ["jetpods", "#d9dcde", [32, 16, 9.6, 0]], ["jetband", "#234a7a", [32, 16, 3.2, 0]], ["jetdark", "#14171b"]]) it.push({ id: "u_" + n, color, brick: k || [999, 999, 999, 0], fine: 1, gloss: .13, M, L: [0, -75 - 620 * (1 - part(T, 1.1, 1.9)), 0] });
       return { items: it, ...cam(T, [[0, 0, -35, 0, 78, -.55, .3], [1, 0, -35, 0, 78, -.45, .28], [1.4, 20, -60, 10, 520, -.5, .2], [2, 20, -60, 10, 520, -.35, .15], [3, 10, -62, 0, 330, -1.14, .16]]) }; },
-    75457: T => { const lift = [0, .12].map(d => 90 * (1 - part(T, d, .42 + d))), it = [wall(3000, 3000, 215)], hull = T < 2 ? mix(.97, .1, part(T, 1.42, 1.85)) : T < 2.6 ? .1 * (1 - part(T, 2, 2.15)) : .97 * part(T, 2.68, 2.92);
+    75457: T => { const lift = [0, .12].map(d => 90 * (1 - part(T, d, .42 + d))), it = [wall(4600, 3800, 215)], hull = T < 2 ? mix(.97, .1, part(T, 1.42, 1.85)) : T < 2.6 ? .1 * (1 - part(T, 2, 2.15)) : .97 * part(T, 2.68, 2.92);
       [["75457", 0, [10.5, 43], 23], ["clip", 322, [7, 37], 16]].forEach(([id, z, sz, gz], i) => { it.push({ id, color: INK, M: HUNG, L: [0, -lift[i], z] }); for (const x of [-34.1, 34.1]) for (const q of sz) if (T > .5) it.push(screw(x, -6, z + q, part(T, .5, .9)));
         if (T > 2) it.push({ id: "gate", color: "#d9691e", M: BED, L: [26.6 + 90 * (1 - part(T, 2.12, 2.5)), -21.3, z + gz + 6] }); });
       if (T > 1) { const L = [0, -330 * (1 - part(T, 1.05, 1.85)), 0]; it.push({ id: "u_frame", color: CLAY, M: HUNG, L }); if (hull > .01) for (const [n, color, k] of [["hull", "#8d949a", [64, 16, 3.2, 2]], ["trench", "#3c4146"], ["bits", "#8d949a"], ["dark", "#596066"], ["studs", "#8d949a"], ["tubes", "#33383d"], ["glow", "#e8701a"]]) it.push({ id: "u_ship" + n, color, brick: k || [999, 999, 999, 2], fine: .8, gloss: .16, a: hull, whole: 1, M: HUNG, L }); }
@@ -153,9 +153,11 @@
   // The close-up's two views. "The part" is the card's part, larger. "In use" plays the story once; a step plays again when pressed.
   const views = (n, s, use, move) => { const { id, d, el } = n, rest = front(id), v = move ? { yaw: s.v.yaw, pitch: s.v.pitch } : { ...rest }, [one, two] = d.querySelectorAll(".views button"), steps = [...d.querySelectorAll(".steps li button")], ac = new AbortController(), on = (t, e, f) => t.addEventListener(e, f, { signal: ac.signal });
     let using = false, held = false, T = 0, stopAt = 3, last = 0, raf = 0, turn = 0, slide = 0;
+    // on a phone the buttons sit over the top 58 px of the picture, so the scene is drawn a little smaller and lower, clear of them
+    const room = () => { const h = innerHeight * .46, k = innerWidth <= 760 ? Math.min(.4, 58 / h) : 0; return { size: SIZE * (1 - k), off: [0, -k] }; };
     const show = () => { if (!using) return s.set(v); const { yaw, pitch, ...f } = USES[id](T); if (!held) { v.yaw = yaw; v.pitch = pitch; }
       if (id !== "hinge") v.yaw = clamp(v.yaw, -1.35, 1.35); v.pitch = clamp(v.pitch, -.35, 1.1);                 // stay on the room side of the wall
-      s.set({ ...f, tilt: 0, size: SIZE, round: .012, off: [0, 0], ...v }); };
+      s.set({ ...f, tilt: 0, round: .012, ...room(), ...v }); };
     // swing(to, ms): turns the part to a new angle, gently at both ends
     const swing = (to, ms, soft = inOut) => { cancelAnimationFrame(slide); if (calm) { Object.assign(v, to); return show(); } const from = { ...v }; let t0; const f = t => { t0 = t0 ?? t; const k = clamp((t - t0) / ms), e = soft(k); for (const q in to) v[q] = mix(from[q], to[q], e); show(); if (k < 1) slide = requestAnimationFrame(f); }; slide = requestAnimationFrame(f); };
     const mark = i => steps.forEach((b, j) => j === i ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));

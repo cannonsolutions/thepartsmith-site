@@ -4,14 +4,14 @@
   const VS = `#version 300 es
   in vec3 p, n, s, o; in float t; uniform mat3 R, M; uniform vec3 C, L; uniform float Q, S, D; uniform vec2 K, T; centroid out vec3 V, N, P; centroid out float Z; out float tint; invariant gl_Position;      // s, o, t: size, place and shade of each copy, for pieces repeated many times
   void main(){ P=p*Q*s+o; tint=t; vec3 m=M*P+L; Z=m.z; N=R*(M*(n/s)); vec3 q=R*(m-C)*S; V=q; float d=D-q.z;
-    gl_Position=vec4(q.x*D*K.x+T.x*d, q.y*D*K.y+T.y*d, (13.*d-24.)/11., d); }`;
+    gl_Position=vec4(q.x*D*K.x+T.x*d, q.y*D*K.y+T.y*d, (41.*d-80.)/39., d); }`;
   // First pass: every pixel's surface direction and piece number, so the next pass can look at its neighbours.
   const FG = `#version 300 es
   precision highp float; centroid in vec3 N; centroid in float Z; uniform float H, O; out vec4 o; void main(){ if(Z>H) discard; o=gl_FrontFacing?vec4(normalize(N)*.5+.5,O):vec4(.5,.5,1.,0.); }`;
   const FS = `#version 300 es
   precision highp float; precision highp sampler2DShadow; centroid in vec3 V, N, P; centroid in float Z; in float tint; uniform vec4 cell; uniform vec3 A, G, E, F; uniform float H, W, O, S, D, X, U; uniform vec2 K, T; uniform mat3 R, B, M;
   uniform sampler2DShadow Y; uniform highp sampler2D I, J; out vec4 o;
-  vec3 seen(ivec2 q, vec2 s){ float d=24./(13.-11.*(texelFetch(J,q,0).r*2.-1.)); vec2 c=(vec2(q)+.5)/s*2.-1.; return vec3((c-T)*d/(D*K),D-d); }
+  vec3 seen(ivec2 q, vec2 s){ float d=80./(41.-39.*(texelFetch(J,q,0).r*2.-1.)); vec2 c=(vec2(q)+.5)/s*2.-1.; return vec3((c-T)*d/(D*K),D-d); }
   float ign(){ return fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))); }
   float hash(vec3 q){ q=fract(q*.3183099+.1); q*=17.; return fract(q.x*q.y*q.z*(q.x+q.y+q.z)); }
   float noise(vec3 q){ vec3 i=floor(q), f=fract(q); f*=f*(3.-2.*f); vec2 u=vec2(0,1);
