@@ -11,11 +11,13 @@
   const RAD = Math.PI / 180, LIGHT = "#a4abb4", DARK = "#2a2e35", HOT = "#e8701a";
 
   // The hinge from its five pieces. `deg` = plate angle (55 rest, 0 straight, -55 far stop).
+  // How far the arm's edge holds the cup from the pin, every 15 degrees from -60 to 60 (cam_tab in designs/hinge_at.scad).
+  const CAM = [6.621, 6.749, 6.775, 6.605, 6.279, 5.977, 5.514, 4.998, 4.359], cup = deg => { const u = clamp((deg + 60) / 15, 0, 7.999), i = Math.floor(u); return 3.329 - mix(CAM[i], CAM[i + 1], u - i); };
   const hinge = (deg, body = LIGHT, arm = DARK) => [
     { id: "h_body", color: body, L: [0, 0, 0] },
     { id: "h_arm", color: arm, ang: deg * RAD, L: [0, 0, 7.15] },
     { id: "h_pin", color: HOT, L: [0, 0, 7.15] },
-    { id: "h_cup", color: "#aab0b8", L: [0, 2.425, -2.95] },
+    { id: "h_cup", color: "#aab0b8", L: [0, 2.425, cup(deg)] },
     { id: "h_spring", color: "#d3d2ce", metal: 1, L: [0, 2.425, -18.75] }];
   // The same pieces going together in the order you'd really do it, u = 0 apart .. 1 built: the spring goes up and over into its hole,
   // the cup follows, the plate comes down, the pin slides in last. Each path stays clear of the others (checked against the CAD).
@@ -126,7 +128,7 @@
   // The address changes too, so Back closes it and it can be shared.
   let ready = false;                                   // opened straight from a link: nothing to lift from, so it's simply there
   const SIZE = .47, EASE = "cubic-bezier(.2,0,0,1)", TURN = { hinge: .3, 75457: .24, 10318: -.22, diecast: .24 }, front = id => ({ yaw: cards[id].yaw + TURN[id], pitch: cards[id].pitch + .03 }), home = id => ({ items: null, c: null, r: 0, h: 0, z0: 0, tilt: 1, round: .017, off: [0, 0], ...cards[id] });
-  let shapes = null; const load = () => shapes = shapes || new Promise((ok, no) => { const j = document.createElement("script"); j.src = "shapes.js?v=f6fe33ce54"; j.onload = ok; j.onerror = () => { shapes = null; j.remove(); no(); }; document.head.append(j); });
+  let shapes = null; const load = () => shapes = shapes || new Promise((ok, no) => { const j = document.createElement("script"); j.src = "shapes.js?v=92d78de258"; j.onload = ok; j.onerror = () => { shapes = null; j.remove(); no(); }; document.head.append(j); });
   const tabs = (d, on) => { d.classList.toggle("using", on); d.querySelectorAll(".views button").forEach((b, i) => b.setAttribute("aria-pressed", !!i === on)); d.querySelectorAll(".steps li button").forEach(b => b.removeAttribute("aria-current")); };
   // The move between card and panel. Every piece only slides, scales or fades, so the browser can keep it smooth.
   const fly = (n, open, done) => { const { id, d, el, ghost } = n, cell = ghost.closest("li").getBoundingClientRect(), D = d.getBoundingClientRect(), E = el.getBoundingClientRect(), ms = open ? 520 : 380;
