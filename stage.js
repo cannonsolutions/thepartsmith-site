@@ -81,6 +81,8 @@
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), lin = h => rgb(h).map(x => Math.pow(x, 2.2));
 
   // Shared by every stage: worked-out corner directions
+  // Also shared: when anything last moved (a picture or the page), and whose turn it is to be finished. Finishing is 24 drawings, so it waits for a quiet page and goes one picture at a time.
+  let moved = -1e9, turn = null; addEventListener("scroll", () => moved = performance.now(), { passive: true });
   const geo = {}, touch = matchMedia("(pointer: coarse)").matches, STILL = 24, halton = (i, b) => { let f = 1, r = 0; for (; i; i = Math.floor(i / b)) r += (f /= b) * (i % b); return r; };
   window.PartStage = canvas => {
     const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true, failIfMajorPerformanceCaveat: true });     // no 3D rather than 3D drawn by the processor, which stutters
@@ -142,20 +144,21 @@
     const small = () => Math.max(W, Hh) < 560, native = () => devicePixelRatio || 1;
     const full = () => touch ? Math.min(small() ? 3 : 2, native()) : Math.min(Math.max(2, native() * (small() ? 1.5 : 1)), 4, Math.sqrt((small() ? 3e6 : 9e6) / (W * Hh)));
     const least = () => Math.min(full(), small() ? native() : Math.max(1, native() * .6));     // moving never looks softer than this
-    const layout = q => { W = canvas.clientWidth || 1; Hh = canvas.clientHeight || 1; dpr = busy ? Math.max(least(), Math.min(full(), cap, Math.sqrt(6e6 / (W * Hh)))) : full();     // moving stops at 6 million dots
+    const layout = q => { W = canvas.clientWidth || 1; Hh = canvas.clientHeight || 1; dpr = busy ? small() ? least() : Math.max(least(), Math.min(full(), cap, Math.sqrt(6e6 / (W * Hh)))) : full();     // moving stops at 6 million dots; a small picture moves at the screen's own sharpness
       const w = Math.round(W * dpr), h = Math.round(Hh * dpr); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       R = mul(mul(rx(v.pitch), ry(v.yaw)), mul(rx(-(1 - v.tilt) * Math.PI / 2), rz(v.turn + (q.up < 0 ? Math.PI : 0))));
       C = q.c; S = v.zoom / q.r; const px = v.size * Math.min(W, Hh); K = [px / (W / 2), px / (Hh / 2)]; };
-    const draw = t => { raf = 0; stale = false; const now = performance.now(); busy = now - last < 250; last = now; clearTimeout(rest); cancelAnimationFrame(fine); drop(); jig = [0, 0, 0]; paint();
+    const draw = t => { raf = 0; stale = false; const now = moved = performance.now(); busy = now - last < 250; last = now; clearTimeout(rest); cancelAnimationFrame(fine); drop(); pass(); jig = [0, 0, 0]; paint();
       rest = setTimeout(still, 220);                     // once it stops: full sharpness, then a finer picture
       // Fewer dots while moving, but only if most of the last 12 frames were late. One hiccup while the page loads doesn't count.
       if (t && busy) requestAnimationFrame(u => { const ms = u - t; if (ms > 250) return; slow.push(ms > 26); if (slow.length > 12) slow.shift(); if (slow.length === 12 && slow.filter(x => x).length > 8) { cap = Math.max(least(), Math.min(cap, full()) - .25); slow = []; } }); };
+    const pass = () => { if (turn === canvas) turn = null; };
     // Standing still: the same picture drawn 24 times, each a fraction of a dot apart, and blended. Edges, shadows and grain come out finer than the screen itself.
-    const still = () => { if (!seen) { stale = true; return; } busy = false; cap = Math.min(9, cap + .25); let k = 0;
-      const step = () => { if (!k) { layout(scene()); if (!blend || v.H <= 0 || !sheets(canvas.width, canvas.height)) { drop(); return paint(); } } const w = canvas.width, h = canvas.height; k++; jig = [(halton(k, 2) - .5) * 2 / w, (halton(k, 3) - .5) * 2 / h, k * 5.588238]; paint(); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(blend.p); gl.uniform1i(blend.u.I, 3); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE3);
+    const still = () => { if (!seen) { stale = true; return; } if (performance.now() - moved < 200 || (turn && turn !== canvas)) { rest = setTimeout(still, 120); return; } turn = canvas; busy = false; cap = Math.min(9, cap + .25); let k = 0;
+      const step = () => { if (!k) { layout(scene()); if (!blend || v.H <= 0 || !sheets(canvas.width, canvas.height)) { drop(); pass(); return paint(); } } const w = canvas.width, h = canvas.height; k++; jig = [(halton(k, 2) - .5) * 2 / w, (halton(k, 3) - .5) * 2 / h, k * 5.588238]; paint(); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(blend.p); gl.uniform1i(blend.u.I, 3); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE3);
         gl.bindTexture(gl.TEXTURE_2D, sum.t[0]); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, sum.f); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.uniform1f(blend.u.X, 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.BLEND); gl.bindTexture(gl.TEXTURE_2D, sum.t[1]); gl.uniform1f(blend.u.X, 1 / k); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0);
-        jig = [0, 0, 0]; if (k < STILL) fine = requestAnimationFrame(step); else drop(); };
+        jig = [0, 0, 0]; if (k < STILL) fine = requestAnimationFrame(step); else { drop(); pass(); } };
       fine = requestAnimationFrame(step); };
     // `view`: a piece placed by where it shows on screen [across, up, behind] instead of in the model; its middle goes there
     const spot = (t, m) => { const [x, y, z] = t.view, k = (D - z) / D / S, a = x * k, b = y * k, c = z / S, M = t.M; return [0, 1, 2].map(i => C[i] + R[i] * a + R[3 + i] * b + R[6 + i] * c - (M[i * 3] * m.c[0] + M[i * 3 + 1] * m.c[1] + M[i * 3 + 2] * m.c[2])); };
@@ -184,7 +187,7 @@
     // off screen it only remembers that it needs a redraw
     const go = () => { if (!seen) { stale = true; return; } raf = raf || requestAnimationFrame(draw); };
     // well off screen for a while: give its memory back, and draw again on the way in
-    const away = () => { if (seen) return; stale = true; clearTimeout(rest); cancelAnimationFrame(fine); drop(); if (gb) { gb.t.forEach(t => gl.deleteTexture(t)); gl.deleteFramebuffer(gb.f); gb = null; } canvas.width = canvas.height = 1; };
+    const away = () => { if (seen) return; stale = true; clearTimeout(rest); cancelAnimationFrame(fine); drop(); pass(); if (gb) { gb.t.forEach(t => gl.deleteTexture(t)); gl.deleteFramebuffer(gb.f); gb = null; } canvas.width = canvas.height = 1; };
     new ResizeObserver(go).observe(canvas);
     new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; clearTimeout(gone); if (!seen) gone = setTimeout(away, 1500); else if (stale) go(); }, { rootMargin: "35%" }).observe(canvas);
     return { v, set(o) { Object.assign(v, o); go(); }, draw: () => draw(), warm: id => { mesh(id); } };
